@@ -13,6 +13,6 @@
   },
   "private": true,
   "scripts": {
-    "build": "node build.mjs libnamclip.so 1.2.0_S2.24.1"
+    "build": "node build.mjs libnamclip.so 1.2.0_S2.24.2"
   }
 }

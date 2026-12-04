@@ -48,7 +48,7 @@ DISCLAIMER. At your own risk. Sidecar is an unofficial community project by Lean
 `;
 
 // files: {'namplayer.fw': Uint8Array, 'boot.img': ..., 'boot.sig': ...}
-export async function patchFirmware(files, { lib, fwver = '1.2.0_S2.24.1', progress = () => {} }) {
+export async function patchFirmware(files, { lib, fwver = '1.2.0_S2.24.2', progress = () => {} }) {
   if (/\s/.test(fwver) || !fwver) throw new Error('version string must be one word');
   for (const n of ['namplayer.fw', 'boot.img', 'boot.sig']) {
     if (!files[n]) throw new Error('missing ' + n);

@@ -54,7 +54,7 @@ tr { break-inside: avoid; }
 .mid table td:nth-child(2) { font-family: var(--mono); white-space: nowrap; }
 .foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
 @media (max-width: 720px) { .sheet { padding: 28px 18px 48px; } .toc { columns: 1; } .legend { grid-template-columns: 1fr; } .pair { grid-template-columns: 1fr; } h1 { font-size: 1.9rem; } }
-@page { size: A4; margin: 16mm 15mm 18mm; @bottom-center { content: "Sidecar for the NAM Player  ·  Manual revision 2  ·  " counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #5d656b; } }
+@page { size: A4; margin: 16mm 15mm 18mm; @bottom-center { content: "Sidecar for the NAM Player  ·  Manual revision 3  ·  " counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #5d656b; } }
 @media print {
   figure.photo img { max-width: 105mm; }
   body { background: #fff; font-size: 10.6pt; line-height: 1.5; }
@@ -72,7 +72,7 @@ tr { break-inside: avoid; }
 <div class="sheet">
 
 <header class="cover">
-  <div class="kicker">User manual · Revision 2 · 3 December 2026</div>
+  <div class="kicker">User manual · Revision 3 · 4 December 2026</div>
   <h1>Sidecar for the NAM Player</h1>
   <p class="lead">An add-on for the Dimehead NAM Player: more effects, more control and more information on the screen, with the official firmware underneath, unchanged.</p>
   <p style="color:var(--muted);font-size:.92rem;margin-top:20px">Works with the official NAM Player firmware 1.2.0. Sidecar is an independent, unofficial project by Leandro Scovino and is not made or endorsed by <a href="https://www.dimehead.de/">Dimehead</a>, the creators of the NAM Player, whose firmware and original code are their property.</p>
@@ -288,7 +288,7 @@ tr { break-inside: avoid; }
 <ul>
   <li>Fast turns move 2 dB a click, slow turns 0.5 dB.</li>
   <li>The sliders glide, so changing a band never clicks. The EQs add no delay.</li>
-  <li><b>Line Out tapped after the IR:</b> when the pedal's Line Out tap (Settings, page 1) is set to after the IR, both outputs carry the same sound, so only the IR EQ works, on both. The L-Out EQ shows <b>Paused</b> and comes back when the tap moves; its settings are kept.</li>
+  <li><b>Line Out tapped after the IR:</b> when the pedal's Line Out tap (Settings, page 1) is set to after the IR, both outputs carry the same sound, so only the IR EQ works, on both. This is the factory setting. The L-Out EQ can still be switched On: its row then reads <b>Paused</b> instead of On, the Sidecar page's title bar says <b>L-Out EQ paused: tap IR</b>, and it starts working as soon as the tap moves. Its settings are kept.</li>
   <li>MIDI: control changes 58, 59, 61 to 69, 112 and 113.</li>
 </ul>
 
@@ -433,7 +433,7 @@ tr { break-inside: avoid; }
   <tr><td>Settings page 4 is not titled Sidecar (or there is no page 4).</td><td>Sidecar is not running: the pedal started the official firmware. Install the Sidecar package again. If it still does not start, the installed firmware is not the version Sidecar was made for.</td></tr>
   <tr><td>FS4 still selects presets or starts the tuner.</td><td>Footswitch Mode is not 1-3+S or Duo+S (Settings, page 1).</td></tr>
   <tr><td>The FS4 LED stays dark with Solo on.</td><td>The Solo tab's LED row is Off, or Footswitch Mode is not one of the two +S modes.</td></tr>
-  <tr><td>The L-Out EQ shows Paused.</td><td>The Line Out is tapped after the IR (Settings, page 1). Both outputs then carry the same sound: use the IR EQ.</td></tr>
+  <tr><td>The L-Out EQ shows Paused, or its title bar says "L-Out EQ paused: tap IR".</td><td>The Line Out is tapped after the IR (Settings, page 1), which is the factory setting. Both outputs then carry the same sound: use the IR EQ, which then works on both outputs, or set the Line Out tap to an earlier point to give the Line Out its own EQ.</td></tr>
   <tr><td>A downtune, compressor or Mod change is gone after changing presets.</td><td>It was not saved: per-preset changes are previews until the preset is saved.</td></tr>
   <tr><td>Gain did not change when choosing a model.</td><td>Gain From Model Level is Off, the model stores no input level, or it needs more gain than the knob has. The box on the screen says which.</td></tr>
   <tr><td>Clicks or drop-outs.</td><td>Open DSP Stats: if the load is near or above 100 % or audio resets count up, switch off an effect you can spare (a Mod pedal, the downtune) or use a lighter model.</td></tr>
@@ -443,6 +443,7 @@ tr { break-inside: avoid; }
 <h2 id="history">16. Revision history</h2>
 <table>
   <tr><th style="width:14%">Revision</th><th style="width:22%">Date</th><th>Changes</th></tr>
+  <tr><td>3</td><td>4 December 2026</td><td>Two 5-band EQs and Troubleshooting: with the Line Out tapped after the IR (the factory setting), the L-Out EQ can now be switched On; it reads Paused and the title bar says why.</td></tr>
   <tr><td>2</td><td>3 December 2026</td><td>New chapters: The signal chain, Troubleshooting, Revision history. Added: Gain From Model Level (with its messages), DSP Stats row by row, the Levels page, Model Info, deleting a model folder and how imports protect your models, what the clip indicators show, the downtune tag, the line at the bottom of the Comp and Mod tabs, how to use an EQ page, the GAIN knob and saving while Solo is on, and how MIDI changes are saved. Seven new screen pictures. Chapters from 4 on are renumbered.</td></tr>
   <tr><td>1</td><td>2 December 2026</td><td>First edition.</td></tr>
 </table>
