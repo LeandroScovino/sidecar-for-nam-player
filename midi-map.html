@@ -1,0 +1,183 @@
+<title>NAM Player MIDI Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: a reference sheet with a test bench on top. One column of sections; each row is a control, its CC number and the widget that sends it. The new CCs wear an amber tag. */
+:root {
+  --bg: #eceef0; --surface: #f8f9fa; --fg: #1c2127; --muted: #5a626b; --line: #c9cfd5;
+  --accent: #0a5c8f; --accent-soft: #d3e5f1; --new: #8a4b00; --new-soft: #f6e3c8; --ok: #1d6b3d; --bad: #9c2a1f;
+  --head: "Space Grotesk", "Arial Narrow", sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14181c; --surface: #1d2328; --fg: #e3e7ea; --muted: #9aa3ab; --line: #333b43;
+    --accent: #6cb6e6; --accent-soft: #1b3445; --new: #efb264; --new-soft: #402c14; --ok: #6fcf97; --bad: #f08a7e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14181c; --surface: #1d2328; --fg: #e3e7ea; --muted: #9aa3ab; --line: #333b43;
+  --accent: #6cb6e6; --accent-soft: #1b3445; --new: #efb264; --new-soft: #402c14; --ok: #6fcf97; --bad: #f08a7e; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 400 .95rem/1.55 var(--body); padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 980px; margin-inline: auto; display: grid; gap: 28px; }
+h1, h2 { font-family: var(--head); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 700; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+p { margin: 0; max-width: 70ch; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+.sub { color: var(--muted); }
+button, select, input { font: inherit; color: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bench { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 12px; }
+.bench-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label { font: 500 .72rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+select { background: var(--bg); border: 1px solid var(--line); padding: 7px 9px; min-width: 9rem; max-width: 100%; }
+.status { font: 500 .85rem/1.4 var(--mono); }
+.status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+.log { font: 400 .8rem/1.5 var(--mono); color: var(--muted); min-height: 3.2em; white-space: pre-wrap; overflow-wrap: anywhere; }
+section { display: grid; gap: 8px; min-width: 0; }
+.rows { background: var(--surface); border: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: minmax(8rem, 13rem) 4.6rem minmax(0, 1fr); gap: 6px 14px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row .name { min-width: 0; }
+.cc { font: 500 .82rem/1 var(--mono); color: var(--accent); white-space: nowrap; }
+.tag { font: 500 .66rem/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; background: var(--new-soft); color: var(--new); padding: 3px 5px; margin-left: 6px; vertical-align: 1px; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+input[type=range] { flex: 1 1 10rem; min-width: 0; accent-color: var(--accent); }
+.val { font: 500 .82rem/1.2 var(--mono); min-width: 9.5rem; }
+.val b { font-weight: 500; color: var(--muted); }
+.btn { background: var(--bg); border: 1px solid var(--line); padding: 6px 10px; cursor: pointer; font-size: .85rem; }
+.btn:hover { border-color: var(--accent); }
+.btn:active { background: var(--accent-soft); }
+.btn small { font: 400 .74rem/1 var(--mono); color: var(--muted); margin-left: 4px; }
+.note { color: var(--muted); font-size: .88rem; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { padding: 7px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 500 .72rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+@media (max-width: 640px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .row .ctl { grid-column: 1 / -1; }
+}
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <h1>NAM Player MIDI Map</h1>
+    <p class="sub">Dimehead's official map for firmware 1.2.0, plus the controls Sidecar adds for the input level, the downtune, the two 5-band EQs (L-Out and IR), the compressor (K-Type or C-Type), the two Mod slots and Solo. Every control sends on the channel chosen below.</p>
+  </header>
+
+  <div class="bench" role="group" aria-label="MIDI connection">
+    <div class="bench-row">
+      <div class="field"><label for="iface">MIDI output</label><select id="iface"><option>(not connected)</option></select></div>
+      <div class="field"><label for="chan">Channel</label><select id="chan"></select></div>
+      <div class="field"><label for="prog">Program Change (preset)</label><select id="prog"></select></div>
+    </div>
+    <div class="status" id="status" role="status">Looking for MIDI outputs…</div>
+    <div class="log" id="log" aria-live="polite">Messages sent appear here, for example: B0 37 7F = channel 1, CC 55, value 127.</div>
+  </div>
+
+  <div id="groups" style="display:grid;gap:28px"></div>
+
+  <section>
+    <h2>Mod1 and Mod2: what controls 1 to 7 mean</h2>
+    <p class="note">Controls 1 to 7 follow the rows of the pedal's page on the pedal, in order. Picking a pedal with the Pedal CC loads that pedal's defaults, like the screen. Switches turn on from 64. Choices (U-VB Ratio) split 0 to 127 into equal zones.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Pedal (Pedal CC zone)</th><th>Control 1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+      <tbody id="modtbl"></tbody>
+    </table></div>
+  </section>
+
+  
+  <section>
+    <h2>Not in the official page</h2>
+    <p class="note">CC 54 and CC 60 exist in the firmware's own table but are not documented (probably a Tremolo value and a Delay on/off option). They are left alone. Numbers 69, 112 and 113 (except those listed above), 31 to 34, 38 and 39 are free. CC 99 to 105 are reserved by Sidecar: please do not use them.</p>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clampZone = (v, n) => Math.min(n - 1, Math.floor(v * n / 128));
+const scale = (v, lo, hi) => lo + Math.floor((2 * v * (hi - lo) + 127) / 254);   // the firmware's rounding
+const pct = v => (Math.floor((2 * v * 100 + 127) / 254) / 10).toFixed(1);
+const MODS = ['Off', 'B-CH', 'B-FL', 'M-PH', 'U-VB', 'A-FL', 'E-PH', 'E-CH'];
+const MODCTL = { 'B-CH': ['Rate', 'Depth', 'K-Type', 'Mix'], 'B-FL': ['Manual', 'Depth', 'Rate', 'Res', 'Mix'], 'M-PH': ['Speed', 'Depth', 'Regen', 'Mix'],
+  'U-VB': ['Volume', 'Ratio', 'Speed', 'Depth', 'Mode', 'Mix'], 'A-FL': ['Threshold', 'Manual', 'Range', 'Speed', 'Enhance', 'Harmonics', 'Mix'], 'E-PH': ['Rate', 'Color', 'Mix'], 'E-CH': ['Rate', 'Depth', 'Mix'] };
+const sw = (a, b) => v => v >= 64 ? b : a, plain = v => v;
+// a slider: [label, cc, how the value reads]; a button set: [label, [[text, cc, value]...]]
+const S = (label, cc, f, isNew) => ({ t: 's', label, cc, f: f || plain, isNew });
+const B = (label, btns, isNew) => ({ t: 'b', label, btns, isNew });
+const GROUPS = [
+  { title: 'Overview', rows: [B('Bank', [['BANK Down', 12, 0, 'x'], ['BANK Up', 13, 0, 'x']]), S('Volume', 14), S('Room', 15), S('Gain', 16), S('Bass', 17), S('Bass Frequency', 114), S('Bass Q', 115), S('Mids', 18), S('Mids Frequency', 116), S('Mids Q', 117), S('Treble', 19), S('Treble Frequency', 118), S('Treble Q', 119), S('Gate', 20),
+    B('FX Loop', [['FX Loop OFF', 21, 0], ['FX Loop ON', 21, 127], ['FX Loop Toggle', 22, 127, 'x']]), B('Tuner', [['Tuner ON', 23, 127], ['Tuner OFF', 23, 0], ['Tuner Toggle', 24, 127, 'x']])] },
+  { title: 'Boost/FX NAM popup', rows: [B('Boost/FX NAM', [['Disable', 25, 0], ['Enable', 25, 127], ['Toggle', 30, 127, 'x']]), S('Gain', 26), S('Bass', 27), S('Mids', 28), S('Treble', 29)] },
+  { title: 'Room popup: Reverb', rows: [B('Reverb', [['Disable', 35, 0], ['Enable', 35, 127], ['Toggle', 37, 127, 'x']]), S('Mix', 36)] },
+  { title: 'Room popup: Delay', rows: [B('Delay', [['Disable', 40, 0], ['Enable', 40, 127], ['Toggle', 48, 127, 'x'], ['TAP Tempo', 49, 127, 'x']]), S('Mix', 41), S('Time', 42), S('Feedback', 43), S('LFO Speed', 44), S('LFO Depth', 45), S('Highpass', 46), S('Lowpass', 47)] },
+  { title: 'Room popup: Tremolo', rows: [B('Tremolo', [['Disable', 50, 0], ['Enable', 50, 127], ['Toggle', 53, 127, 'x']]), S('Depth', 51), S('Speed', 52)] },
+  { title: 'IR popup', rows: [S('Highpass', 120), S('Lowpass', 121)] },
+  { title: 'Downtune (Sidecar)', rows: [S('Semitones', 55, v => v === 0 ? 'Off' : -scale(v, 0, 12) + ' st', 1), S('Cents', 56, v => { const c = scale(v, -50, 50); return (c > 0 ? '+' : '') + c + ' c'; }, 1), B('Downtune', [['Toggle (Off / last shift)', 57, 127, 'x']], 1)] },
+  { title: '5-band EQs (Sidecar): L-Out on the Line Out, IR on the XLR', rows: [B('L-Out EQ', [['Off', 58, 0], ['On', 58, 127], ['Toggle', 59, 127, 'x']], 1), B('IR EQ', [['Off', 69, 0], ['On', 69, 127], ['Toggle', 112, 127, 'x']], 1),
+    B('CC 61 to 68 edit', [['the L-Out EQ', 113, 0], ['the IR EQ', 113, 127]], 1), S('Preset', 61, v => ['Custom', 'Flat', 'V Curve', 'Tame Top', 'Mid Push'][clampZone(v, 5)], 1),
+    S('Pre', 62, v => scale(v, -18, 12) + ' dB', 1), S('80 Hz', 63, v => scale(v, -12, 12) + ' dB', 1), S('240 Hz', 64, v => scale(v, -12, 12) + ' dB', 1), S('750 Hz', 65, v => scale(v, -12, 12) + ' dB', 1), S('2.2 kHz', 66, v => scale(v, -12, 12) + ' dB', 1), S('6.6 kHz', 67, v => scale(v, -12, 12) + ' dB', 1), S('Post', 68, v => scale(v, -18, 12) + ' dB', 1)] },
+  { title: 'Input Level (Sidecar, global)', rows: [S('Input Level (dB)', 107, v => { const h = Math.floor((2 * v * 80 + 127) / 254) - 40; return (h < 0 ? '-' : '+') + (Math.abs(h) / 2).toFixed(1); }, 1)] },
+  { title: 'Compressor (Sidecar): K-Type and C-Type', rows: [S('Pedal', 106, v => ['Off', 'K-Type', 'C-Type'][clampZone(v, 3)], 1), B('Compressor', [['Disable', 70, 0], ['Enable', 70, 127], ['Toggle', 71, 127, 'x']], 1), S('K-Type Sustain / C-Type Thres', 72, pct, 1), S('K-Type Level / C-Type Comp', 73, pct, 1), S('K-Type Blend / C-Type Resp', 74, pct, 1), S('K-Type Tone / C-Type Gain', 75, pct, 1), S('K-Type Pickup / C-Type Knee', 76, v => (v >= 64 ? 'K-Type Humbucker' : 'K-Type Single Coil') + ' | C-Type ' + ['Auto', 'Hard', 'Soft'][clampZone(v, 3)], 1)] },
+  { title: 'Solo (Sidecar)', rows: [B('Solo', [['Off', 108, 0], ['On', 108, 127], ['Toggle', 109, 127, 'x']], 1), S('Solo Gain (0 to 10)', 110, v => (Math.floor((2 * v * 100 + 127) / 254) / 10).toFixed(1), 1), S('Solo Volume (0 to +9 dB)', 111, v => '+' + (Math.floor((2 * v * 90 + 127) / 254) / 10).toFixed(1) + ' dB', 1)] },
+  { title: 'Mod1 (Sidecar)', rows: [S('Pedal', 77, v => MODS[clampZone(v, 8)], 1), S('Place', 78, sw('Before the amp', 'After the amp'), 1)].concat([1, 2, 3, 4, 5, 6, 7].map(n => S('Control ' + n, 78 + n, pct, 1)), [B('Mod1 bypass', [['Bypass', 95, 0], ['Active', 95, 127], ['Bypass Toggle', 96, 127, 'x']], 1)]) },
+  { title: 'Mod2 (Sidecar)', rows: [S('Pedal', 86, v => MODS[clampZone(v, 8)], 1), S('Place', 87, sw('Before the amp', 'After the amp'), 1)].concat([1, 2, 3, 4, 5, 6, 7].map(n => S('Control ' + n, 87 + n, pct, 1)), [B('Mod2 bypass', [['Bypass', 97, 0], ['Active', 97, 127], ['Bypass Toggle', 98, 127, 'x']], 1)]) }
+];
+let out = null, access = null;
+const hex = n => n.toString(16).toUpperCase().padStart(2, '0');
+function send(bytes, what) {
+  const ch = +$('chan').value - 1, b = bytes[0] === 0xB0 ? [0xB0 | ch, bytes[1], bytes[2]] : [0xC0 | ch, bytes[1]];
+  if (out) { try { out.send(b); } catch (e) {} }
+  $('log').textContent = b.map(hex).join(' ') + '   ' + what + (out ? '' : '   (not sent: no MIDI output connected)');
+}
+const cc = (n, v, what) => send([0xB0, n, v], what + ' (#' + n + '/' + v + ')');
+function build() {
+  const g = $('groups'); g.innerHTML = '';
+  for (const grp of GROUPS) {
+    const sec = document.createElement('section'), h = document.createElement('h2'), rows = document.createElement('div');
+    h.textContent = grp.title; rows.className = 'rows'; sec.append(h, rows);
+    for (const r of grp.rows) {
+      const row = document.createElement('div'), nm = document.createElement('div'), num = document.createElement('div'), ctl = document.createElement('div');
+      row.className = 'row'; nm.className = 'name'; num.className = 'cc'; ctl.className = 'ctl';
+      nm.textContent = r.label; if (r.isNew) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'new'; nm.append(t); }
+      if (r.t === 's') {
+        num.textContent = '#' + r.cc;
+        const sl = document.createElement('input'), vl = document.createElement('span'); sl.type = 'range'; sl.min = 0; sl.max = 127; sl.value = 64; sl.id = 'cc' + r.cc; sl.setAttribute('aria-label', r.label + ' (CC ' + r.cc + ')');
+        vl.className = 'val';
+        const show = () => { const f = r.f(+sl.value); vl.innerHTML = '<b>' + sl.value + '</b>' + (r.f === plain ? '' : ' &rarr; ' + f); };
+        let last = 0, pend = null;
+        sl.addEventListener('input', () => { show(); const now = Date.now(); clearTimeout(pend); const go = () => { last = Date.now(); cc(r.cc, +sl.value, r.label + ' = ' + r.f(+sl.value)); }; if (now - last > 30) go(); else pend = setTimeout(go, 30); });
+        show(); ctl.append(sl, vl);
+      } else {
+        num.textContent = r.btns.map(b => '#' + b[1]).filter((x, i, a) => a.indexOf(x) === i).join(' ');
+        for (const [text, n, v, x] of r.btns) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.innerHTML = text + ' <small>#' + n + '/' + (x ? 'x' : v) + '</small>'; b.addEventListener('click', () => cc(n, v, text)); ctl.append(b); }
+      }
+      row.append(nm, num, ctl); rows.append(row);
+    }
+    g.append(sec);
+  }
+  $('modtbl').innerHTML = Object.entries(MODCTL).map(([p, c]) => '<tr><td>' + p + ' (' + MODS.indexOf(p) * 16 + '–' + (MODS.indexOf(p) * 16 + 15) + ')</td>' + [0, 1, 2, 3, 4, 5, 6].map(i => '<td>' + (c[i] || '') + '</td>').join('') + '</tr>').join('');
+}
+for (let i = 1; i <= 16; i++) $('chan').append(new Option(String(i), i));
+for (let i = 1; i <= 128; i++) $('prog').append(new Option('Preset ' + i, i - 1));
+$('prog').addEventListener('change', () => send([0xC0, +$('prog').value], 'Program Change: preset ' + (+$('prog').value + 1)));
+function ports() {
+  const sel = $('iface'), cur = sel.value; sel.innerHTML = '';
+  const list = access ? [...access.outputs.values()] : [];
+  if (!list.length) sel.append(new Option('(no MIDI output found)', ''));
+  for (const o of list) sel.append(new Option(o.name, o.id));
+  if (cur) sel.value = cur;
+  pick();
+}
+function pick() { out = access && $('iface').value ? access.outputs.get($('iface').value) : null; const s = $('status'); s.className = 'status ' + (out ? 'ok' : 'bad'); s.textContent = out ? 'Connected: ' + out.name : 'Not connected. The map below still shows what each control sends.'; }
+$('iface').addEventListener('change', pick);
+build();
+if (navigator.requestMIDIAccess) {
+  navigator.requestMIDIAccess().then(a => { access = a; a.onstatechange = ports; ports(); }).catch(() => { $('status').className = 'status bad'; $('status').textContent = 'This view blocks MIDI access. Open the page in Chrome or Edge (the file results/midi-map/midi-map.html works there) to send to the pedal.'; });
+} else { $('status').className = 'status bad'; $('status').textContent = 'This browser has no Web MIDI. Use Chrome or Edge.'; }
+</script>

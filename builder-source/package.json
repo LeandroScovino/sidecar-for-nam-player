@@ -1,0 +1,18 @@
+{
+  "name": "sidecar-firmware-builder",
+  "version": "1.0.0",
+  "description": "Sidecar firmware builder: adds Sidecar to the official NAM Player 1.2.0 firmware zip, in the browser",
+  "author": "Leandro Scovino",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3",
+    "lz4js": "0.2.0",
+    "openpgp": "6.3.3"
+  },
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs libnamclip.so 1.2.0_S2.24.1"
+  }
+}

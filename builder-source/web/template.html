@@ -1,0 +1,146 @@
+<!doctype html>
+<!-- Sidecar firmware builder. Sidecar by Leandro Scovino, under the Sidecar License (file LICENSE). Contains open-source libraries under their own licenses: see THIRD-PARTY-NOTICES.md. Source and build script: builder-source/. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidecar firmware builder</title>
+<style>
+:root { --bg: #f4f2ec; --card: #fffdf8; --fg: #1d2226; --muted: #5d656b; --line: #d6d2c6; --accent: #1f5f5b; --accent-fg: #fff; --soft: #dcebe8; --warn: #f6dfd9; --warn-line: #b5513a; --ok: #1d6b3d; --drop: #eef3f1;
+  --body: "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif; --mono: Consolas, "Cascadia Mono", "Courier New", monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15181a; --card: #1d2124; --fg: #e6e8e8; --muted: #9aa3a8; --line: #343b3f; --accent: #5fb3ad; --accent-fg: #0f1a19; --soft: #1c3331; --warn: #3a2420; --warn-line: #d98a75; --ok: #6fcf97; --drop: #1a2523; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.55 var(--body); padding: 32px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left)); }
+main { max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.kicker { font: 600 .74rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.lead { color: var(--muted); font-size: 1.08rem; margin: 8px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+ol.steps { margin: 0; padding-left: 1.3em; } ol.steps li { margin: 5px 0; }
+#drop { border: 2px dashed var(--accent); background: var(--drop); border-radius: 10px; padding: 34px 20px; text-align: center; cursor: pointer; transition: background .15s; }
+#drop.over { background: var(--soft); }
+#drop strong { display: block; font-size: 1.15rem; margin-bottom: 4px; }
+#drop span { color: var(--muted); font-size: .92rem; }
+#drop:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 12px 0 6px; } .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.msg { color: var(--muted); font-size: .94rem; min-height: 1.4em; }
+.err { background: var(--warn); border-left: 4px solid var(--warn-line); padding: 12px 16px; border-radius: 4px; }
+.done { border-left: 4px solid var(--ok); }
+button, .btn { font: 600 1rem var(--body); background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 6px; padding: 12px 20px; cursor: pointer; text-decoration: none; display: inline-block; }
+button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+code { font-family: var(--mono); font-size: .86em; background: var(--soft); padding: 1px 5px; border-radius: 3px; word-break: break-all; }
+.note { background: var(--soft); border-radius: 6px; padding: 12px 16px; font-size: .94rem; }
+.warn { background: var(--warn); border-left: 4px solid var(--warn-line); padding: 12px 16px; border-radius: 4px; font-size: .94rem; }
+details summary { cursor: pointer; font-weight: 600; } details p, details ul { margin: 8px 0 0; font-size: .94rem; color: var(--muted); }
+[hidden] { display: none !important; }
+small { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker"><a href="index.html" style="text-decoration:none;color:inherit">&larr; Sidecar for the NAM Player</a></div>
+    <h1>Sidecar firmware builder</h1>
+    <p class="lead">Add Sidecar to the official NAM Player 1.2.0 firmware, here in your browser. Your files never leave your computer.</p>
+  </header>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>Download the official <b>NAM Player 1.2.0</b> firmware zip from <a href="https://www.dimehead.de/firmware/" target="_blank" rel="noopener">Dimehead's firmware page</a>.</li>
+      <li>Drop it below (the zip, or its three files: <code>namplayer.fw</code>, <code>boot.img</code>, <code>boot.sig</code>).</li>
+      <li>Download the Sidecar zip it makes. Copy its three files to a USB stick, plug the stick into the pedal, hold footswitch 4 while you switch the pedal on, and wait for the restart.</li>
+    </ol>
+  </section>
+
+  <section id="work" class="card">
+    <div id="drop" tabindex="0" role="button" aria-label="Choose or drop the official firmware zip">
+      <strong>Drop the official firmware zip here</strong>
+      <span>or click to choose it (NAMplayer1.2.0.zip)</span>
+      <input id="pick" type="file" multiple accept=".zip,.fw,.img,.sig" hidden>
+    </div>
+    <div id="progress" hidden>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+    <div id="error" class="err" role="alert" hidden></div>
+    <div id="result" hidden>
+      <p><b>Your Sidecar firmware is ready.</b> <small id="resultinfo"></small></p>
+      <div class="row"><a id="download" class="btn" download="NAMplayer1.2.0-Sidecar.zip" href="#">Download the Sidecar zip</a><button id="again" class="secondary" type="button">Start again</button></div>
+      <p><small>The zip holds <code>namplayer.fw</code> (changed), <code>boot.img</code> and <code>boot.sig</code> (the official files, unchanged) and an <code>INSTALL.txt</code>.</small></p>
+    </div>
+  </section>
+
+  <section class="warn">
+    <b>Disclaimer. At your own risk.</b> The NAM Player is made by <a href="https://www.dimehead.de/" target="_blank" rel="noopener">Dimehead</a>, who created the pedal; its firmware and original code are Dimehead's property. Sidecar is an unofficial community project by Leandro Scovino, not affiliated with, authorised or endorsed by Dimehead. It has been tested on the author's own pedal only (firmware 1.2.0): other units or hardware revisions may behave differently, and on them it may not work, or it may leave the pedal unusable (bricked). Modifying the firmware of a pedal can void its warranty. Patching your firmware and using the patched firmware are entirely your own responsibility. There is no guarantee of any kind, and the author accepts no liability for damage to your pedal, loss of data (presets, models) or any other loss. This page only accepts the official 1.2.0 files. The zip it makes is Dimehead's firmware with Sidecar added: keep it for your own pedal and do not share it. Sidecar does not change the signed boot files, it checks the program at every start and does nothing if it is not firmware 1.2.0, and installing the official namplayer.fw the same way removes it. That is a design, not a guarantee. NAM Player and Dimehead are trademarks of their owners, used only to describe compatibility.
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>What does this page do?</summary>
+      <p>It opens your <code>namplayer.fw</code>, adds the Sidecar library and a start script to the system image, packs it again, and puts the result in a zip with the official boot files. Every step runs in your browser: no file is uploaded, and the page works offline (save it and open it from your disk).</p>
+      <p>It checks that your files are the official 1.2.0 ones before it does anything, and checks its own result before it offers it. The boot files are not changed. On the pedal, the library checks the program again at every start and does nothing if it is not 1.2.0; if the program ever stops, the pedal starts the official program without it.</p>
+    </details>
+    <details>
+      <summary>Details for checking</summary>
+      <ul>
+        <li>Firmware version string shown by the pedal after the update: <code>{{FWVER}}</code></li>
+        <li>SHA-256 of the Sidecar library inside this page: <code>{{LIB_SHA}}</code></li>
+        <li>You need a desktop browser and about 1 GB of free memory. It takes a few seconds.</li>
+        <li>What Sidecar adds, and how to use it: the user manual, <a href="Sidecar-Manual.pdf">Sidecar-Manual.pdf</a> (or <a href="Sidecar-Manual.html">Sidecar-Manual.html</a>), next to this page.</li>
+      </ul>
+    </details>
+  </section>
+  <footer><small>Sidecar by Leandro Scovino: free, made for the community and out of love for music, to help the NAM Player reach more players. Donations are optional and give no rights, support or warranty (<a href="https://www.paypal.com/donate/?business=D82BYLQKZGA58&amp;no_recurring=0&amp;item_name=Thank+you%21&amp;currency_code=USD" target="_blank" rel="noopener">donate with PayPal</a>). Free to use; see <a href="license.html">LICENSE</a>. Contains open-source libraries under their own licenses: see <a href="third-party-notices.html">third-party notices</a>.</small></footer>
+</main>
+
+<script id="worker-src" type="text/plain">{{WORKER_JS}}</script>
+<script id="lib-b64" type="text/plain">{{LIB_B64}}</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), FWVER = '{{FWVER}}';
+  const libBytes = () => { const s = atob($('lib-b64').textContent.trim()), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+  let busy = false, url = null;
+  const show = (el, on) => { el.hidden = !on; };
+  function reset() { if (url) URL.revokeObjectURL(url); url = null; busy = false; show($('drop'), true); show($('progress'), false); show($('error'), false); show($('result'), false); $('pick').value = ''; }
+  function fail(m) { busy = false; show($('progress'), false); show($('drop'), true); $('error').textContent = m; show($('error'), true); }
+  // input: {zip: ArrayBuffer} or {files: [{name, bytes}]}; resolves with {zip: ArrayBuffer, fwSha256}
+  function run(input, onProgress) {
+    return new Promise((resolve, reject) => {
+      if (!(window.crypto && crypto.subtle)) return reject(new Error('This browser blocks a feature this page needs. Open the page from the website or from a saved copy on your disk, in a current desktop browser.'));
+      const w = new Worker(URL.createObjectURL(new Blob([$('worker-src').textContent], { type: 'text/javascript' })));
+      w.onmessage = e => { const d = e.data; if (d.type === 'progress') onProgress && onProgress(d.message, d.fraction); else { w.terminate(); d.type === 'done' ? resolve(d) : reject(new Error(d.message)); } };
+      w.onerror = e => { w.terminate(); reject(new Error('The builder stopped unexpectedly (' + (e.message || 'out of memory?') + '). Close other tabs and try again.')); };
+      const lib = libBytes(), tr = [lib.buffer]; if (input.zip) tr.push(input.zip); else for (const f of input.files) tr.push(f.bytes);
+      w.postMessage({ ...input, lib: lib.buffer, fwver: FWVER }, tr);
+    });
+  }
+  async function handle(fileList) {
+    if (busy) return; const files = [...fileList]; if (!files.length) return;
+    busy = true; show($('error'), false); show($('result'), false); show($('drop'), false); show($('progress'), true); $('fill').style.width = '2%'; $('msg').textContent = 'Reading your files…';
+    try {
+      const zips = files.filter(f => /\.zip$/i.test(f.name)); let input;
+      if (zips.length === 1 && files.length === 1) input = { zip: await zips[0].arrayBuffer() };
+      else input = { files: await Promise.all(files.map(async f => ({ name: f.name, bytes: await f.arrayBuffer() }))) };
+      const r = await run(input, (m, f) => { $('fill').style.width = Math.round(f * 100) + '%'; $('msg').textContent = m; });
+      url = URL.createObjectURL(new Blob([r.zip], { type: 'application/zip' })); $('download').href = url;
+      $('resultinfo').textContent = '(' + (r.zip.byteLength / 1048576).toFixed(0) + ' MB, firmware ' + r.fwver + ')';
+      show($('progress'), false); show($('result'), true); busy = false;
+    } catch (e) { fail(e.message); }
+  }
+  const drop = $('drop');
+  drop.addEventListener('click', () => $('pick').click());
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('pick').click(); } });
+  $('pick').addEventListener('change', e => handle(e.target.files));
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => handle(e.dataTransfer.files));
+  window.addEventListener('dragover', e => e.preventDefault()); window.addEventListener('drop', e => e.preventDefault());
+  $('again').addEventListener('click', reset);
+  window.__sidecar = { run };   // for tests
+})();
+</script>
+</body>
+</html>
