@@ -1,12 +1,19 @@
 # Sidecar for the NAM Player
 
-**Current version: Sidecar 2.24.2** (firmware `1.2.0_S2.24.2`) · [Changelog](CHANGELOG.md)
+**Current version: Sidecar 2.25.1** (firmware `1.2.0_S2.25.1`) · [Changelog](CHANGELOG.md)
 
 **Website: [https://leandroscovino.github.io/sidecar-for-nam-player/](https://leandroscovino.github.io/sidecar-for-nam-player/)** (the project page, the firmware builder and the manual)
 
 Sidecar is an add-on for the [Dimehead](https://www.dimehead.de/) NAM Player (official firmware 1.2.0). It adds a polyphonic downtune, two 5-band EQs, a compressor, modulation pedals, delay presets, a Solo switch with a footswitch mode, an input level trim, clip indicators and more MIDI control, without replacing the pedal's own software.
 
 **Sidecar is an unofficial community project. It is not affiliated with, authorised or endorsed by Dimehead. You use it at your own risk: see the Disclaimer below.** To go back to the official firmware at any time, install the official `namplayer.fw` the same way.
+
+## News
+
+- **5 December 2026:** Sidecar 2.25.1: safer imports and backups
+- **4 December 2026:** Sidecar 2.25.0: a new Stage Mode screen
+
+Details on the [website](https://leandroscovino.github.io/sidecar-for-nam-player/#news) and in the [changelog](CHANGELOG.md).
 
 ## Why it exists
 
