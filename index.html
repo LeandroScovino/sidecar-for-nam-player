@@ -27,13 +27,14 @@ p { margin: 0 0 14px; }
 section { padding: 64px 0; }
 .band { background: var(--band); }
 .kicker { font: 600 .78rem/1 var(--head); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
-.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 72px 0 56px; }
+.hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; padding: 72px 0 56px; }
 .hero p.lead { font-size: 1.25rem; color: var(--muted); max-width: 32em; margin: 18px 0 26px; }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn { display: inline-block; font: 600 1rem var(--body); background: var(--accent); color: var(--accent-fg); border-radius: 8px; padding: 14px 24px; text-decoration: none; }
 .btn.alt { background: transparent; color: var(--accent); border: 2px solid var(--accent); padding: 12px 22px; }
 .btn:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .lcd { display: block; width: 100%; max-width: 512px; image-rendering: pixelated; border: 8px solid var(--lcd); border-radius: 6px; background: var(--lcd); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.hero-photo { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 14px 36px rgba(0,0,0,.28); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .chip { background: var(--soft); border-radius: 999px; padding: 5px 14px; font-size: .9rem; }
 .idea { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
@@ -81,7 +82,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: .9r
     <div class="btns"><a class="btn" href="builder.html">Build your Sidecar firmware</a><a class="btn alt" href="#manual">Read the manual</a></div>
     <div class="chips"><a class="chip" href="#changelog" style="text-decoration:none;color:inherit"><b>Version 2.25.1</b></a><span class="chip">Free</span><span class="chip">Runs in your browser</span><span class="chip">Reversible in one step</span><span class="chip">Off means untouched sound</span></div>
   </div>
-  <img class="lcd" src="img/main_ind.png" alt="The NAM Player main page with the new Comp, Mod1 and Mod2 labels">
+  <img class="hero-photo" src="img/hero.jpg" width="1376" height="768" alt="A NAM Player running Sidecar, with the word MODDED! beside it">
 </section>
 
 <section id="news" style="padding-top:8px"><div class="wrap">
